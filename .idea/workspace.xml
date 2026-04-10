@@ -4,8 +4,9 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="54592e58-93b8-4572-b018-559b60e49bb7" name="Changes" comment="updates">
+    <list default="true" id="54592e58-93b8-4572-b018-559b60e49bb7" name="Changes" comment="code update in main py for testing">
       <change beforePath="$PROJECT_DIR$/frontend/src/pages/Expenses.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/pages/Expenses.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/pages/Income.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/pages/Income.jsx" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -37,22 +38,22 @@
   <component name="GithubDefaultAccount">
     <option name="defaultAccountId" value="0fdfae05-8760-4673-acf1-d15d5efe2091" />
   </component>
-  <component name="GithubPullRequestsUISettings">{
-  &quot;selectedUrlAndAccountId&quot;: {
-    &quot;url&quot;: &quot;https://github.com/Reshma11K/Budget_Expense_Tracker.git&quot;,
-    &quot;accountId&quot;: &quot;0fdfae05-8760-4673-acf1-d15d5efe2091&quot;
+  <component name="GithubPullRequestsUISettings"><![CDATA[{
+  "selectedUrlAndAccountId": {
+    "url": "https://github.com/Reshma11K/Budget_Expense_Tracker.git",
+    "accountId": "0fdfae05-8760-4673-acf1-d15d5efe2091"
   },
-  &quot;recentNewPullRequestHead&quot;: {
-    &quot;server&quot;: {
-      &quot;useHttp&quot;: false,
-      &quot;host&quot;: &quot;github.com&quot;,
-      &quot;port&quot;: null,
-      &quot;suffix&quot;: null
+  "recentNewPullRequestHead": {
+    "server": {
+      "useHttp": false,
+      "host": "github.com",
+      "port": null,
+      "suffix": null
     },
-    &quot;owner&quot;: &quot;Reshma11K&quot;,
-    &quot;repository&quot;: &quot;Budget_Expense_Tracker&quot;
+    "owner": "Reshma11K",
+    "repository": "Budget_Expense_Tracker"
   }
-}</component>
+}]]></component>
   <component name="HighlightingSettingsPerFile">
     <setting file="file://$PROJECT_DIR$/app.py" root0="FORCE_HIGHLIGHTING" />
   </component>
@@ -64,16 +65,16 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.lookFeel&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "git-widget-placeholder": "#6 on dev",
+    "settings.editor.selected.configurable": "preferences.lookFeel"
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
       <recent name="D:\PythonProjects\Budget_Expense_Tracker" />
@@ -95,6 +96,94 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1768409758745</updated>
+    </task>
+    <task id="LOCAL-00001" summary="updates">
+      <option name="closed" value="true" />
+      <created>1771257663759</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1771257663759</updated>
+    </task>
+    <task id="LOCAL-00002" summary="updates">
+      <option name="closed" value="true" />
+      <created>1771259886542</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1771259886542</updated>
+    </task>
+    <task id="LOCAL-00003" summary="updates">
+      <option name="closed" value="true" />
+      <created>1771261092166</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1771261092166</updated>
+    </task>
+    <task id="LOCAL-00004" summary="updates">
+      <option name="closed" value="true" />
+      <created>1771261187807</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1771261187807</updated>
+    </task>
+    <task id="LOCAL-00005" summary="updates">
+      <option name="closed" value="true" />
+      <created>1771419779737</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1771419779737</updated>
+    </task>
+    <task id="LOCAL-00006" summary="Test">
+      <option name="closed" value="true" />
+      <created>1771527695595</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1771527695595</updated>
+    </task>
+    <task id="LOCAL-00007" summary="Fixed patch">
+      <option name="closed" value="true" />
+      <created>1771527842197</created>
+      <option name="number" value="00007" />
+      <option name="presentableId" value="LOCAL-00007" />
+      <option name="project" value="LOCAL" />
+      <updated>1771527842207</updated>
+    </task>
+    <task id="LOCAL-00008" summary="Added dotenv dependency">
+      <option name="closed" value="true" />
+      <created>1771528033090</created>
+      <option name="number" value="00008" />
+      <option name="presentableId" value="LOCAL-00008" />
+      <option name="project" value="LOCAL" />
+      <updated>1771528033090</updated>
+    </task>
+    <task id="LOCAL-00009" summary="Hard coded credentials">
+      <option name="closed" value="true" />
+      <created>1771528216520</created>
+      <option name="number" value="00009" />
+      <option name="presentableId" value="LOCAL-00009" />
+      <option name="project" value="LOCAL" />
+      <updated>1771528216521</updated>
+    </task>
+    <task id="LOCAL-00010" summary="Hard coded credentials">
+      <option name="closed" value="true" />
+      <created>1771528298267</created>
+      <option name="number" value="00010" />
+      <option name="presentableId" value="LOCAL-00010" />
+      <option name="project" value="LOCAL" />
+      <updated>1771528298267</updated>
+    </task>
+    <task id="LOCAL-00011" summary="Testing with initializing connection once">
+      <option name="closed" value="true" />
+      <created>1771528682627</created>
+      <option name="number" value="00011" />
+      <option name="presentableId" value="LOCAL-00011" />
+      <option name="project" value="LOCAL" />
+      <updated>1771528682627</updated>
     </task>
     <task id="LOCAL-00012" summary="Switch to Secrets. Connect using Transacton pooler">
       <option name="closed" value="true" />
@@ -344,151 +433,7 @@
       <option name="project" value="LOCAL" />
       <updated>1775742823412</updated>
     </task>
-    <task id="LOCAL-00043" summary="code update for Budget">
-      <option name="closed" value="true" />
-      <created>1775828918483</created>
-      <option name="number" value="00043" />
-      <option name="presentableId" value="LOCAL-00043" />
-      <option name="project" value="LOCAL" />
-      <updated>1775828918483</updated>
-    </task>
-    <task id="LOCAL-00044" summary="code update for Budget">
-      <option name="closed" value="true" />
-      <created>1775829487818</created>
-      <option name="number" value="00044" />
-      <option name="presentableId" value="LOCAL-00044" />
-      <option name="project" value="LOCAL" />
-      <updated>1775829487819</updated>
-    </task>
-    <task id="LOCAL-00045" summary="code update for Budget">
-      <option name="closed" value="true" />
-      <created>1775829767263</created>
-      <option name="number" value="00045" />
-      <option name="presentableId" value="LOCAL-00045" />
-      <option name="project" value="LOCAL" />
-      <updated>1775829767263</updated>
-    </task>
-    <task id="LOCAL-00046" summary="code update for Budget in main.py to test the budget page">
-      <option name="closed" value="true" />
-      <created>1776076762293</created>
-      <option name="number" value="00046" />
-      <option name="presentableId" value="LOCAL-00046" />
-      <option name="project" value="LOCAL" />
-      <updated>1776076762293</updated>
-    </task>
-    <task id="LOCAL-00047" summary="code update for Budget in main.py to test the budget page">
-      <option name="closed" value="true" />
-      <created>1776079141138</created>
-      <option name="number" value="00047" />
-      <option name="presentableId" value="LOCAL-00047" />
-      <option name="project" value="LOCAL" />
-      <updated>1776079141138</updated>
-    </task>
-    <task id="LOCAL-00048" summary="code update for Budget in main.py to test the budget page">
-      <option name="closed" value="true" />
-      <created>1776084789887</created>
-      <option name="number" value="00048" />
-      <option name="presentableId" value="LOCAL-00048" />
-      <option name="project" value="LOCAL" />
-      <updated>1776084789887</updated>
-    </task>
-    <task id="LOCAL-00049" summary="code update for Budget to save, update the budgets">
-      <option name="closed" value="true" />
-      <created>1776086297868</created>
-      <option name="number" value="00049" />
-      <option name="presentableId" value="LOCAL-00049" />
-      <option name="project" value="LOCAL" />
-      <updated>1776086297868</updated>
-    </task>
-    <task id="LOCAL-00050" summary="code updated for cache storage and clearance">
-      <option name="closed" value="true" />
-      <created>1776157524971</created>
-      <option name="number" value="00050" />
-      <option name="presentableId" value="LOCAL-00050" />
-      <option name="project" value="LOCAL" />
-      <updated>1776157524971</updated>
-    </task>
-    <task id="LOCAL-00051" summary="code updated for dashboard">
-      <option name="closed" value="true" />
-      <created>1776159669235</created>
-      <option name="number" value="00051" />
-      <option name="presentableId" value="LOCAL-00051" />
-      <option name="project" value="LOCAL" />
-      <updated>1776159669235</updated>
-    </task>
-    <task id="LOCAL-00052" summary="code updated for dashboard">
-      <option name="closed" value="true" />
-      <created>1776161028960</created>
-      <option name="number" value="00052" />
-      <option name="presentableId" value="LOCAL-00052" />
-      <option name="project" value="LOCAL" />
-      <updated>1776161028960</updated>
-    </task>
-    <task id="LOCAL-00053" summary="code updated for dashboard">
-      <option name="closed" value="true" />
-      <created>1776162301125</created>
-      <option name="number" value="00053" />
-      <option name="presentableId" value="LOCAL-00053" />
-      <option name="project" value="LOCAL" />
-      <updated>1776162301125</updated>
-    </task>
-    <task id="LOCAL-00054" summary="code updated for dashboard">
-      <option name="closed" value="true" />
-      <created>1776170819469</created>
-      <option name="number" value="00054" />
-      <option name="presentableId" value="LOCAL-00054" />
-      <option name="project" value="LOCAL" />
-      <updated>1776170819469</updated>
-    </task>
-    <task id="LOCAL-00055" summary="code updated for delete and edit">
-      <option name="closed" value="true" />
-      <created>1776172803125</created>
-      <option name="number" value="00055" />
-      <option name="presentableId" value="LOCAL-00055" />
-      <option name="project" value="LOCAL" />
-      <updated>1776172803125</updated>
-    </task>
-    <task id="LOCAL-00056" summary="updated cache">
-      <option name="closed" value="true" />
-      <created>1776179453435</created>
-      <option name="number" value="00056" />
-      <option name="presentableId" value="LOCAL-00056" />
-      <option name="project" value="LOCAL" />
-      <updated>1776179453435</updated>
-    </task>
-    <task id="LOCAL-00057" summary="updated dashboard,expenses, income">
-      <option name="closed" value="true" />
-      <created>1776270688138</created>
-      <option name="number" value="00057" />
-      <option name="presentableId" value="LOCAL-00057" />
-      <option name="project" value="LOCAL" />
-      <updated>1776270688139</updated>
-    </task>
-    <task id="LOCAL-00058" summary="updated expenses filters">
-      <option name="closed" value="true" />
-      <created>1776333334863</created>
-      <option name="number" value="00058" />
-      <option name="presentableId" value="LOCAL-00058" />
-      <option name="project" value="LOCAL" />
-      <updated>1776333334863</updated>
-    </task>
-    <task id="LOCAL-00059" summary="updates">
-      <option name="closed" value="true" />
-      <created>1776334136179</created>
-      <option name="number" value="00059" />
-      <option name="presentableId" value="LOCAL-00059" />
-      <option name="project" value="LOCAL" />
-      <updated>1776334136179</updated>
-    </task>
-    <task id="LOCAL-00060" summary="updates">
-      <option name="closed" value="true" />
-      <created>1776335692030</created>
-      <option name="number" value="00060" />
-      <option name="presentableId" value="LOCAL-00060" />
-      <option name="project" value="LOCAL" />
-      <updated>1776335692030</updated>
-    </task>
-    <option name="localTasksCounter" value="61" />
+    <option name="localTasksCounter" value="43" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
@@ -517,7 +462,7 @@
                   <entry key="branch">
                     <value>
                       <list>
-                        <option value="master" />
+                        <option value="origin/dev_KPI" />
                       </list>
                     </value>
                   </entry>
@@ -530,6 +475,17 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
+    <MESSAGE value="Switch to Secrets. Connect using Transacton pooler" />
+    <MESSAGE value="Fixed for adding transactions from before" />
+    <MESSAGE value="Fixed for adding transactions form with the new database fix" />
+    <MESSAGE value="updated recurring rule logic" />
+    <MESSAGE value="updates- added a delete and edit feature for the data entry." />
+    <MESSAGE value="Recurring income and expenses auto-apply. Month picker in dashboard." />
+    <MESSAGE value="Merge remote-tracking branch 'origin/master'&#10;&#10;# Conflicts:&#10;#&#9;.idea/workspace.xml&#10;#&#9;app.py" />
+    <MESSAGE value="updates to show budget table" />
+    <MESSAGE value="updated month picker in dashboard" />
+    <MESSAGE value="clean service layer" />
+    <MESSAGE value="Created a minimal API server" />
     <MESSAGE value="updated main.py" />
     <MESSAGE value="updated dashboard_service.py" />
     <MESSAGE value="Income (read) → API" />
@@ -544,18 +500,7 @@
     <MESSAGE value="updated requirements" />
     <MESSAGE value="UPDATED API url" />
     <MESSAGE value="code update in main py for testing" />
-    <MESSAGE value="code update for Budget" />
-    <MESSAGE value="code update for Budget in main.py" />
-    <MESSAGE value="code update for Budget in main.py to test the budget page" />
-    <MESSAGE value="code update for Budget to save, update the budgets" />
-    <MESSAGE value="code updated for cache storage and clearance" />
-    <MESSAGE value="code updated for dashboard" />
-    <MESSAGE value="code updated for delete and edit" />
-    <MESSAGE value="updated cache" />
-    <MESSAGE value="updated dashboard,expenses, income" />
-    <MESSAGE value="updated expenses filters" />
-    <MESSAGE value="updates" />
-    <option name="LAST_COMMIT_MESSAGE" value="updates" />
+    <option name="LAST_COMMIT_MESSAGE" value="code update in main py for testing" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -567,10 +512,6 @@
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/backend/services/auth_service.py</url>
           <option name="timeStamp" value="2" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/backend/main.py</url>
-          <option name="timeStamp" value="3" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>
