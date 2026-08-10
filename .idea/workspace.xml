@@ -5,8 +5,23 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="54592e58-93b8-4572-b018-559b60e49bb7" name="Changes" comment="updated url">
+<<<<<<< HEAD
       <change beforePath="$PROJECT_DIR$/backend/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/main.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/frontend/src/pages/Income.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/pages/Income.jsx" afterDir="false" />
+=======
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/main.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/services/expense_service.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/services/expense_service.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/services/income_service.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/services/income_service.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/App.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/App.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/api/api.js" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/api/api.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/pages/Dashboard.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/pages/Dashboard.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/pages/Expenses.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/pages/Expenses.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/pages/Income.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/pages/Income.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/styles.css" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/styles.css" afterDir="false" />
+    <list default="true" id="54592e58-93b8-4572-b018-559b60e49bb7" name="Changes" comment="updates">
+      <change beforePath="$PROJECT_DIR$/frontend/src/pages/Expenses.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/pages/Expenses.jsx" afterDir="false" />
+>>>>>>> origin/f_codex_project
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -71,7 +86,12 @@
     &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+<<<<<<< HEAD
     &quot;git-widget-placeholder&quot;: &quot;dev&quot;,
+=======
+    &quot;git-widget-placeholder&quot;: &quot;f__codex__project&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
+>>>>>>> origin/f_codex_project
     &quot;settings.editor.selected.configurable&quot;: &quot;preferences.lookFeel&quot;
   }
 }</component>
@@ -434,6 +454,18 @@
       <updated>1775742823412</updated>
     </task>
     <task id="LOCAL-00043" summary="updated url">
+<<<<<<< HEAD
+=======
+      <option name="closed" value="true" />
+      <created>1775743474666</created>
+      <option name="number" value="00043" />
+      <option name="presentableId" value="LOCAL-00043" />
+      <option name="project" value="LOCAL" />
+      <updated>1775743474666</updated>
+    </task>
+    <option name="localTasksCounter" value="44" />
+    <task id="LOCAL-00043" summary="code update for Budget">
+>>>>>>> origin/f_codex_project
       <option name="closed" value="true" />
       <created>1775743474666</created>
       <option name="number" value="00043" />
@@ -509,6 +541,21 @@
     <MESSAGE value="code update in main py for testing" />
     <MESSAGE value="updated url" />
     <option name="LAST_COMMIT_MESSAGE" value="updated url" />
+<<<<<<< HEAD
+=======
+    <MESSAGE value="code update for Budget" />
+    <MESSAGE value="code update for Budget in main.py" />
+    <MESSAGE value="code update for Budget in main.py to test the budget page" />
+    <MESSAGE value="code update for Budget to save, update the budgets" />
+    <MESSAGE value="code updated for cache storage and clearance" />
+    <MESSAGE value="code updated for dashboard" />
+    <MESSAGE value="code updated for delete and edit" />
+    <MESSAGE value="updated cache" />
+    <MESSAGE value="updated dashboard,expenses, income" />
+    <MESSAGE value="updated expenses filters" />
+    <MESSAGE value="updates" />
+    <option name="LAST_COMMIT_MESSAGE" value="updates" />
+>>>>>>> origin/f_codex_project
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

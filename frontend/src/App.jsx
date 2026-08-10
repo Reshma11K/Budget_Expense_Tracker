@@ -5,7 +5,7 @@ import Dashboard from "./pages/Dashboard.jsx";
 import Budget from "./pages/Budget.jsx";
 import Credit from "./pages/Credit.jsx";
 
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 
 export default function App() {
   const [token, setToken] = useState(localStorage.getItem("token"));

@@ -1,55 +1,46 @@
 import { useEffect, useState } from "react";
 import { getIncome } from "../api/api";
 
-// ==============================
-// 📅 Month Generator
-// ==============================
+const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+
 function generateMonths() {
   const today = new Date();
   const year = today.getFullYear();
   const month = today.getMonth() + 1;
+  const months = [];
 
-  let months = [];
-
-  for (let i = 1; i <= month; i++) {
-    const m = String(i).padStart(2, "0");
-    months.push(`${year}-${m}`);
+  for (let i = 1; i <= month; i += 1) {
+    months.push(`${year}-${String(i).padStart(2, "0")}`);
   }
 
-  const nextMonth = month + 1;
-  if (nextMonth <= 12) {
-    months.push(`${year}-${String(nextMonth).padStart(2, "0")}`);
+  if (month < 12) {
+    months.push(`${year}-${String(month + 1).padStart(2, "0")}`);
   }
 
   return months;
 }
 
-// ==============================
-// 📂 CONSTANTS
-// ==============================
 const INCOME_CATEGORIES = [
-  "Salary", "Bonus", "Edenred", "Investments", "Other"
+  "Salary",
+  "Bonus",
+  "Edenred",
+  "Investments",
+  "Other"
 ];
 
 export default function Income() {
-
   const months = generateMonths();
 
-  // ==============================
-  // 🔥 STATE
-  // ==============================
   const [month, setMonth] = useState(months[months.length - 2]);
   const [data, setData] = useState([]);
   const [editedData, setEditedData] = useState([]);
-
+  const [tab, setTab] = useState("One-time");
   const [category, setCategory] = useState("");
   const [source, setSource] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
-
-  const [sortField, setSortField] = useState("amount"); // "amount" | "date"
+  const [sortField, setSortField] = useState("amount");
   const [sortAsc, setSortAsc] = useState(true);
-
   const [newItem, setNewItem] = useState({
     date: "",
     source: "",
@@ -57,9 +48,6 @@ export default function Income() {
     amount: ""
   });
 
-  // ==============================
-  // 🔄 FETCH
-  // ==============================
   useEffect(() => {
     getIncome(month)
       .then((res) => {
@@ -74,9 +62,6 @@ export default function Income() {
       });
   }, [month]);
 
-  // ==============================
-  // ➕ ADD
-  // ==============================
   const handleAddIncome = async () => {
     if (!newItem.date || !newItem.source || !newItem.amount) {
       alert("Fill required fields");
@@ -84,7 +69,7 @@ export default function Income() {
     }
 
     const token = localStorage.getItem("token");
-    const API_URL = "http://127.0.0.1:8000";
+
     try {
       const res = await fetch(`${API_URL}/income`, {
         method: "POST",
@@ -95,33 +80,34 @@ export default function Income() {
         body: JSON.stringify({
           ...newItem,
           amount: Number(newItem.amount),
-          income_type: "One-time"
+          income_type: tab
         })
       });
 
-      if (!res.ok) throw new Error("Failed");
+      if (!res.ok) {
+        throw new Error("Failed");
+      }
 
       const updated = await getIncome(month);
       setData(updated);
       setEditedData(updated);
-
       setNewItem({
         date: "",
         source: "",
         category: "",
         amount: ""
       });
-
     } catch (err) {
       console.error(err);
       alert("Error adding income");
     }
   };
 
-  // ==============================
-  // 🧠 FILTER + SORT
-  // ==============================
-  const filteredData = editedData
+  const oneTimeData = editedData.filter((item) => (item.income_type || "One-time") === "One-time");
+  const recurringData = editedData.filter((item) => item.income_type === "Recurring");
+  const baseData = tab === "One-time" ? oneTimeData : recurringData;
+
+  const filteredData = baseData
     .filter((item) => {
       const itemDate = item.date?.split("T")[0];
 
@@ -133,22 +119,19 @@ export default function Income() {
       );
     })
     .sort((a, b) => {
-        if (sortField === "amount") {
-            return sortAsc ? a.amount - b.amount : b.amount - a.amount;
-        }
+      if (sortField === "amount") {
+        return sortAsc ? a.amount - b.amount : b.amount - a.amount;
+      }
 
-        if (sortField === "date") {
-            return sortAsc
-                ? new Date(a.date) - new Date(b.date)
-                : new Date(b.date) - new Date(a.date);
-        }
+      if (sortField === "date") {
+        return sortAsc
+          ? new Date(a.date) - new Date(b.date)
+          : new Date(b.date) - new Date(a.date);
+      }
 
-        return 0;
+      return 0;
     });
 
-  // ==============================
-  // 💾 SAVE
-  // ==============================
   const handleSave = async () => {
     const token = localStorage.getItem("token");
 
@@ -162,7 +145,7 @@ export default function Income() {
         body: JSON.stringify({
           ...item,
           amount: Number(item.amount),
-          income_type: "One-time"
+          income_type: item.income_type
         })
       });
     }
@@ -172,13 +155,10 @@ export default function Income() {
     setEditedData(refreshed);
   };
 
-  // ==============================
-  // 🗑 DELETE
-  // ==============================
   const handleDelete = async () => {
     const token = localStorage.getItem("token");
 
-    for (const item of editedData.filter(i => i.Delete)) {
+    for (const item of editedData.filter((entry) => entry.Delete)) {
       await fetch(`${API_URL}/income/${item.id}`, {
         method: "DELETE",
         headers: {
@@ -192,43 +172,37 @@ export default function Income() {
     setEditedData(refreshed);
   };
 
-  // ==============================
-  // 🎨 UI
-  // ==============================
   return (
     <div className="card">
+      <h2>Income</h2>
 
-      <h2>💰 Income</h2>
+      <div style={{ marginBottom: "15px" }}>
+        <button onClick={() => setTab("One-time")}>One-time</button>
+        <button onClick={() => setTab("Recurring")}>Recurring</button>
+      </div>
 
-      {/* ➕ ADD FORM */}
       <div className="card" style={{ marginBottom: "15px" }}>
-        <h3>Add Income</h3>
+        <h3>Add {tab} Income</h3>
 
         <input
           type="date"
           value={newItem.date}
-          onChange={(e) =>
-            setNewItem({ ...newItem, date: e.target.value })
-          }
+          onChange={(e) => setNewItem({ ...newItem, date: e.target.value })}
         />
 
         <input
           placeholder="Source"
           value={newItem.source}
-          onChange={(e) =>
-            setNewItem({ ...newItem, source: e.target.value })
-          }
+          onChange={(e) => setNewItem({ ...newItem, source: e.target.value })}
         />
 
         <select
           value={newItem.category}
-          onChange={(e) =>
-            setNewItem({ ...newItem, category: e.target.value })
-          }
+          onChange={(e) => setNewItem({ ...newItem, category: e.target.value })}
         >
           <option value="">Select Category</option>
-          {INCOME_CATEGORIES.map((c) => (
-            <option key={c} value={c}>{c}</option>
+          {INCOME_CATEGORIES.map((item) => (
+            <option key={item} value={item}>{item}</option>
           ))}
         </select>
 
@@ -236,34 +210,30 @@ export default function Income() {
           type="number"
           placeholder="Amount"
           value={newItem.amount}
-          onChange={(e) =>
-            setNewItem({ ...newItem, amount: e.target.value })
-          }
+          onChange={(e) => setNewItem({ ...newItem, amount: e.target.value })}
         />
 
         <button onClick={handleAddIncome}>Add</button>
       </div>
 
-      {/* FILTERS */}
       <div className="filters">
-
         <select value={month} onChange={(e) => setMonth(e.target.value)}>
-          {months.map((m) => (
-            <option key={m}>{m}</option>
+          {months.map((item) => (
+            <option key={item}>{item}</option>
           ))}
         </select>
 
         <select value={category} onChange={(e) => setCategory(e.target.value)}>
           <option value="">All Categories</option>
-          {[...new Set(data.map((i) => i.category))].map((c) => (
-            <option key={c}>{c}</option>
+          {[...new Set(data.map((item) => item.category))].map((item) => (
+            <option key={item}>{item}</option>
           ))}
         </select>
 
         <select value={source} onChange={(e) => setSource(e.target.value)}>
           <option value="">All Sources</option>
-          {[...new Set(data.map((i) => i.source))].map((s) => (
-            <option key={s}>{s}</option>
+          {[...new Set(data.map((item) => item.source))].map((item) => (
+            <option key={item}>{item}</option>
           ))}
         </select>
 
@@ -271,12 +241,12 @@ export default function Income() {
         <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
 
         <select value={sortField} onChange={(e) => setSortField(e.target.value)}>
-            <option value="amount">Sort by Amount</option>
-            <option value="date">Sort by Date</option>
+          <option value="amount">Sort by Amount</option>
+          <option value="date">Sort by Date</option>
         </select>
 
         <button onClick={() => setSortAsc(!sortAsc)}>
-          {sortAsc ? "⬆️ Asc" : "⬇️ Desc"}
+          {sortAsc ? "Asc" : "Desc"}
         </button>
 
         <button onClick={() => {
@@ -284,14 +254,12 @@ export default function Income() {
           setSource("");
           setStartDate("");
           setEndDate("");
-        }}>
+        }}
+        >
           Reset
         </button>
-
-
       </div>
 
-      {/* TABLE */}
       {filteredData.length === 0 ? (
         <p style={{ marginTop: "15px", color: "#9ca3af" }}>
           No income data found.
@@ -311,18 +279,14 @@ export default function Income() {
           <tbody>
             {filteredData.map((item) => (
               <tr key={item.id}>
-
                 <td>
                   <input
                     type="date"
                     value={item.date?.split("T")[0]}
                     onChange={(e) => {
-                      const updated = editedData.map((row) =>
-                        row.id === item.id
-                          ? { ...row, date: e.target.value }
-                          : row
-                      );
-                      setEditedData(updated);
+                      setEditedData(editedData.map((row) => (
+                        row.id === item.id ? { ...row, date: e.target.value } : row
+                      )));
                     }}
                   />
                 </td>
@@ -331,12 +295,9 @@ export default function Income() {
                   <input
                     value={item.source}
                     onChange={(e) => {
-                      const updated = editedData.map((row) =>
-                        row.id === item.id
-                          ? { ...row, source: e.target.value }
-                          : row
-                      );
-                      setEditedData(updated);
+                      setEditedData(editedData.map((row) => (
+                        row.id === item.id ? { ...row, source: e.target.value } : row
+                      )));
                     }}
                   />
                 </td>
@@ -345,16 +306,13 @@ export default function Income() {
                   <select
                     value={item.category}
                     onChange={(e) => {
-                      const updated = editedData.map((row) =>
-                        row.id === item.id
-                          ? { ...row, category: e.target.value }
-                          : row
-                      );
-                      setEditedData(updated);
+                      setEditedData(editedData.map((row) => (
+                        row.id === item.id ? { ...row, category: e.target.value } : row
+                      )));
                     }}
                   >
-                    {INCOME_CATEGORIES.map((c) => (
-                      <option key={c}>{c}</option>
+                    {INCOME_CATEGORIES.map((option) => (
+                      <option key={option}>{option}</option>
                     ))}
                   </select>
                 </td>
@@ -364,12 +322,9 @@ export default function Income() {
                     type="number"
                     value={item.amount}
                     onChange={(e) => {
-                      const updated = editedData.map((row) =>
-                        row.id === item.id
-                          ? { ...row, amount: e.target.value }
-                          : row
-                      );
-                      setEditedData(updated);
+                      setEditedData(editedData.map((row) => (
+                        row.id === item.id ? { ...row, amount: e.target.value } : row
+                      )));
                     }}
                   />
                 </td>
@@ -378,28 +333,22 @@ export default function Income() {
                   <input
                     type="checkbox"
                     onChange={(e) => {
-                      const updated = editedData.map((row) =>
-                        row.id === item.id
-                          ? { ...row, Delete: e.target.checked }
-                          : row
-                      );
-                      setEditedData(updated);
+                      setEditedData(editedData.map((row) => (
+                        row.id === item.id ? { ...row, Delete: e.target.checked } : row
+                      )));
                     }}
                   />
                 </td>
-
               </tr>
             ))}
           </tbody>
         </table>
       )}
 
-      {/* ACTIONS */}
       <div style={{ marginTop: "10px" }}>
-        <button onClick={handleSave}>💾 Save Changes</button>
-        <button onClick={handleDelete}>🗑 Delete Selected</button>
+        <button onClick={handleSave}>Save Changes</button>
+        <button onClick={handleDelete}>Delete Selected</button>
       </div>
-
     </div>
   );
 }
