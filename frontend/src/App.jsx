@@ -1,9 +1,9 @@
 import { useState } from "react";
-import Income from "./pages/Income";
-import Expenses from "./pages/Expenses";
-import Dashboard from "./pages/Dashboard";
-import Budget from "./pages/Budget";
-import Credit from "./pages/Credit";
+import Income from "./pages/Income.jsx";
+import Expenses from "./pages/Expenses.jsx";
+import Dashboard from "./pages/Dashboard.jsx";
+import Budget from "./pages/Budget.jsx";
+import Credit from "./pages/Credit.jsx";
 
 const API_URL = "http://127.0.0.1:8000";
 
