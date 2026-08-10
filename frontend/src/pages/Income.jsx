@@ -46,6 +46,10 @@ export default function Income() {
   const [data, setData] = useState([]);
   const [editedData, setEditedData] = useState([]);
 
+  const [tab, setTab] = useState("One-time");
+
+  const [category, setCategory] = useState("");
+  const [source, setSource] = useState("");
   const normalize = (str) => str?.toLowerCase().trim();
 
   const [category, setCategory] = useState([]);
@@ -90,6 +94,7 @@ export default function Income() {
     }
 
     const token = localStorage.getItem("token");
+    const API_URL = "http://127.0.0.1:8000";
 
     try {
       const res = await fetch(`${API_URL}/income`, {
@@ -101,7 +106,7 @@ export default function Income() {
         body: JSON.stringify({
           ...newItem,
           amount: Number(newItem.amount),
-          income_type: "One-time"
+          income_type: tab
         })
       });
 
@@ -130,7 +135,11 @@ export default function Income() {
   // ==============================
   // 🧠 FILTER + SORT
   // ==============================
-  const filteredData = editedData
+  const oneTimeData = editedData.filter(i => (i.income_type || "One-time") === "One-time");
+  const recurringData = editedData.filter(i => i.income_type === "Recurring");
+  const baseData = tab === "One-time" ? oneTimeData : recurringData;
+
+  const filteredData = baseData
     .filter((item) => {
       const itemDate = item.date?.split("T")[0];
 
@@ -176,7 +185,7 @@ export default function Income() {
         body: JSON.stringify({
           ...item,
           amount: Number(item.amount),
-          income_type: "One-time"
+          income_type: item.income_type
         })
       });
     }
@@ -229,9 +238,15 @@ export default function Income() {
 
       <h2>💰 Income</h2>
 
+      {/* TABS */}
+      <div style={{ marginBottom: "15px" }}>
+        <button onClick={() => setTab("One-time")}>💸 One-time</button>
+        <button onClick={() => setTab("Recurring")}>🔁 Recurring</button>
+      </div>
+
       {/* ➕ ADD FORM */}
       <div className="card" style={{ marginBottom: "15px" }}>
-        <h3>Add Income</h3>
+        <h3>Add {tab} Income</h3>
 
         <input
           type="date"

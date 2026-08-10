@@ -20,6 +20,7 @@ from backend.services.expense_service import (
     get_all_expenses,
     add_expense,
     delete_expenses,
+    delete_recurring_series,
 )
 
 from backend.services.dashboard_service import get_dashboard_summary
@@ -108,11 +109,15 @@ def register(data: RegisterRequest):
     except Exception as e:
         return {"error": str(e)}  # show real error
 
+from backend.services.income_service import auto_apply_recurring_income
+
 @app.get("/income")
 def get_income(month: Optional[str] = Query(None), user: str = Depends(verify_token)):
     df = get_all_income()
 
     if month:
+        auto_apply_recurring_income(df, month)
+        df = get_all_income()
         df = df[df["Month"] == month]
 
     return df.to_dict(orient="records")
@@ -147,11 +152,15 @@ def remove_income(income_id: int , user: str = Depends(verify_token)):
     delete_income([income_id])
     return {"status": "deleted"}
 
+from backend.services.expense_service import auto_apply_recurring_expenses
+
 @app.get("/expenses")
 def get_expenses(month: Optional[str] = Query(None),user: str = Depends(verify_token)):
     df = get_all_expenses()
 
     if month:
+        auto_apply_recurring_expenses(df, month)
+        df = get_all_expenses()
         df = df[df["Month"] == month]
 
     return df.to_dict(orient="records")
@@ -185,6 +194,12 @@ def update_expense_api(expense_id: int, expense: ExpenseCreate , user: str = Dep
 @app.delete("/expenses/{expense_id}")
 def remove_expense(expense_id: int, user: str = Depends(verify_token)):
     delete_expenses([expense_id])
+    return {"status": "deleted"}
+
+
+@app.delete("/expenses/{expense_id}/series")
+def remove_recurring_expense_series(expense_id: int, user: str = Depends(verify_token)):
+    delete_recurring_series(expense_id)
     return {"status": "deleted"}
 
 @app.get("/dashboard-summary")

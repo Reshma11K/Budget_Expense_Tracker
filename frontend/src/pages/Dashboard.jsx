@@ -1,23 +1,34 @@
 import { useEffect, useState } from "react";
 import { getIncome, getExpenses, getBudgets } from "../api/api";
 import {
-  PieChart, Pie, Cell, Tooltip,
-  BarChart, Bar, XAxis, YAxis, CartesianGrid,
-  LineChart, Line, Legend
+  PieChart,
+  Pie,
+  Cell,
+  Tooltip,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  LineChart,
+  Line,
+  Legend
 } from "recharts";
+import {
+  getDeferredCreditCharges,
+  getDeferredCreditTotal,
+  isPaidExpense,
+  sumExpenses
+} from "../utils/finance";
 import { getCacheVersion } from "../utils/cache";
 
-// ==============================
-// 📅 MONTH GENERATOR
-// ==============================
 function generateMonths() {
   const today = new Date();
   const year = today.getFullYear();
   const month = today.getMonth() + 1;
+  const months = [];
 
-  let months = [];
-
-  for (let i = 1; i <= month; i++) {
+  for (let i = 1; i <= month; i += 1) {
     months.push(`${year}-${String(i).padStart(2, "0")}`);
   }
 
@@ -32,7 +43,7 @@ const COLORS = ["#6366f1", "#22c55e", "#f59e0b", "#ef4444"];
 
 const Info = ({ text }) => (
   <span title={text} style={{ cursor: "help", marginLeft: "5px" }}>
-    ℹ️
+    i
   </span>
 );
 
@@ -51,11 +62,49 @@ export default function Dashboard() {
     Number(localStorage.getItem("corpus")) || 0
   );
   const [showCorpusEdit, setShowCorpusEdit] = useState(false);
+  const [budgets] = useState(
+    JSON.parse(localStorage.getItem("budgets")) || {}
+  );
 
   useEffect(() => {
     localStorage.setItem("corpus", corpus);
   }, [corpus]);
 
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      return;
+    }
+
+    Promise.all([getIncome(month), getExpenses(month)]).then(([inc, exp]) => {
+      setIncome(inc || []);
+      setExpenses(exp || []);
+    });
+  }, [month]);
+
+  useEffect(() => {
+    const load = async () => {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        return;
+      }
+
+      const data = [];
+
+      for (const currentMonth of months) {
+        const inc = await getIncome(currentMonth);
+        const exp = await getExpenses(currentMonth);
+        const paidExpenses = (exp || []).filter(isPaidExpense);
+        const deferredCreditCharges = getDeferredCreditCharges(exp || []);
+
+        data.push({
+          month: currentMonth,
+          income: sumExpenses(inc || []),
+          paidExpenses: sumExpenses(paidExpenses),
+          deferredCredit: getDeferredCreditTotal(exp || []),
+          deferredCreditCharges: sumExpenses(deferredCreditCharges),
+          committedSpend: sumExpenses(exp || [])
+        });
   // ==============================
   // FETCH CURRENT MONTH (CACHED)
   // ==============================
@@ -144,34 +193,29 @@ export default function Dashboard() {
     }, [month]);
 
 
-  // ==============================
-  // CALCULATIONS
-  // ==============================
-  const totalIncome = income.reduce((s, i) => s + i.amount, 0);
-  const totalExpenses = expenses.reduce((s, e) => s + e.amount, 0);
-  const balance = totalIncome - totalExpenses;
+  const totalIncome = sumExpenses(income);
+  const paidExpenses = expenses.filter(isPaidExpense);
+  const deferredCreditExpenses = getDeferredCreditCharges(expenses);
+  const paidExpenseTotal = sumExpenses(paidExpenses);
+  const deferredCreditTotal = getDeferredCreditTotal(expenses);
+  const totalCommittedSpend = paidExpenseTotal + deferredCreditTotal;
+  const availableBalance = totalIncome - paidExpenseTotal;
 
-  const previousMonths = trendData.filter(m => m.month < month);
-
-  const previousSavings = previousMonths.reduce((sum, m) => {
-    return sum + (m.income - m.expenses);
+  const previousMonths = trendData.filter((item) => item.month < month);
+  const previousSavings = previousMonths.reduce((sum, item) => {
+    return sum + (item.income - item.paidExpenses);
   }, 0);
+  const totalBalance = corpus + previousSavings + availableBalance;
 
-  const totalBalance = corpus + previousSavings + balance;
-
-  // ==============================
-  // 🔮 PREDICTION
-  // ==============================
-  const recurringExpenses = expenses.filter(
-    (e) => e.expense_type === "Recurring"
+  const recurringExpenses = paidExpenses.filter(
+    (item) => item.expense_type === "Recurring"
+  );
+  const variableExpenses = paidExpenses.filter(
+    (item) => item.expense_type !== "Recurring"
   );
 
-  const variableExpenses = expenses.filter(
-    (e) => e.expense_type !== "Recurring"
-  );
-
-  const recurringTotal = recurringExpenses.reduce((s, e) => s + e.amount, 0);
-  const variableTotal = variableExpenses.reduce((s, e) => s + e.amount, 0);
+  const recurringTotal = sumExpenses(recurringExpenses);
+  const variableTotal = sumExpenses(variableExpenses);
 
   const today = new Date();
   const day = today.getDate();
@@ -181,14 +225,38 @@ export default function Dashboard() {
     0
   ).getDate();
 
-  let projectedExpenses = totalExpenses;
+  let projectedPaidExpenses = paidExpenseTotal;
 
   if (day > 7) {
     const avgDaily = variableTotal / day;
     const projectedVariable = avgDaily * daysInMonth;
-    projectedExpenses = recurringTotal + projectedVariable;
+    projectedPaidExpenses = recurringTotal + projectedVariable;
   }
 
+  const projectedBalance = totalIncome - projectedPaidExpenses;
+
+  const weeklyData = (() => {
+    const base = {
+      1: { week: "W1", amount: 0 },
+      2: { week: "W2", amount: 0 },
+      3: { week: "W3", amount: 0 },
+      4: { week: "W4", amount: 0 },
+      5: { week: "W5", amount: 0 }
+    };
+
+    paidExpenses.forEach((item) => {
+      if (!item.date) {
+        return;
+      }
+
+      const date = new Date(item.date);
+      if (Number.isNaN(date.getTime())) {
+        return;
+      }
+
+      const week = Math.ceil(date.getDate() / 7);
+      if (base[week]) {
+        base[week].amount += Number(item.amount) || 0;
   const projectedBalance = totalIncome - projectedExpenses;
 
   // ==============================
@@ -220,8 +288,8 @@ export default function Dashboard() {
   })();
 
   const categoryData = Object.entries(
-    expenses.reduce((acc, e) => {
-      acc[e.category] = (acc[e.category] || 0) + e.amount;
+    paidExpenses.reduce((acc, item) => {
+      acc[item.category] = (acc[item.category] || 0) + item.amount;
       return acc;
     }, {})
   ).map(([name, value]) => ({ name, value }));
@@ -254,30 +322,93 @@ const budgetData = Object.entries(
   // 📈 WEALTH GRAPH
   // ==============================
   let runningTotal = corpus;
-
-  const wealthData = trendData.map(m => {
-    const monthlyBalance = m.income - m.expenses;
+  const wealthData = trendData.map((item) => {
+    const monthlyBalance = item.income - item.paidExpenses;
     runningTotal += monthlyBalance;
 
     return {
-      month: m.month,
+      month: item.month,
       wealth: runningTotal
     };
   });
+
+  const budgetData = Object.entries(
+    paidExpenses.reduce((acc, item) => {
+      acc[item.category] = (acc[item.category] || 0) + item.amount;
+      return acc;
+    }, {})
+  )
+    .map(([category, spent]) => {
+      const budget = budgets[category];
+
+      if (!budget || budget <= 0) {
+        return null;
+      }
+
+      return { category, spent, budget };
+    })
+    .filter(Boolean);
+
+  const overBudget = budgetData.filter((item) => item.spent > item.budget);
 
   // ==============================
   // UI (UNCHANGED)
   // ==============================
   return (
     <div className="card">
-
-      <h2>📊 Dashboard</h2>
+      <h2>Dashboard</h2>
 
       <select value={month} onChange={(e) => setMonth(e.target.value)}>
-        {months.map((m) => <option key={m}>{m}</option>)}
+        {months.map((item) => <option key={item}>{item}</option>)}
       </select>
 
-      <h3>🔥 This Month</h3>
+      <h3>This Month</h3>
+
+      <div className="summary-grid">
+        <div className="summary-card">
+          Income EUR {totalIncome.toFixed(2)}
+          <Info text="Total income this month" />
+        </div>
+
+        <div className="summary-card">
+          Paid-Out Spend EUR {paidExpenseTotal.toFixed(2)}
+          <Info text="Expenses that have already left cash accounts, including Amex" />
+        </div>
+
+        <div className="summary-card summary-card-warn">
+          Deferred Credit EUR {deferredCreditTotal.toFixed(2)}
+          <Info text="Deferred card charges minus any Credit Cards repayments logged this month" />
+        </div>
+
+        <div className="summary-card">
+          Available Balance EUR {availableBalance.toFixed(2)}
+          <Info text="Income minus paid-out spend" />
+        </div>
+
+        <div className="summary-card">
+          Committed Spend EUR {totalCommittedSpend.toFixed(2)}
+          <Info text="Paid-out spend plus deferred credit charges" />
+        </div>
+
+        <div className="summary-card">
+          Projected Balance EUR {projectedBalance.toFixed(2)}
+          <Info text="Estimated end-of-month balance using paid-out expenses only" />
+        </div>
+
+        <div className="summary-card">
+          Total Balance EUR {totalBalance.toFixed(2)}
+          <Info text="Corpus plus historical paid savings plus this month's available balance" />
+        </div>
+      </div>
+
+      <div className="card" style={{ marginTop: "15px" }}>
+        <h3>Credit Status</h3>
+        <p>
+          Deferred credit stays out of your cash balance until it is actually paid. Amex remains in
+          paid-out spend because it is settled in full. Entries in the `Credit Cards` category reduce
+          deferred credit because they represent card repayment.
+        </p>
+      </div>
 
       <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
         <div className="card">💰 Income €{totalIncome.toFixed(2)}</div>
@@ -289,7 +420,7 @@ const budgetData = Object.entries(
 
       <div style={{ marginTop: "10px", opacity: 0.7 }}>
         <span onClick={() => setShowCorpusEdit(!showCorpusEdit)} style={{ cursor: "pointer" }}>
-          ⚙️ Corpus
+          Corpus
         </span>
 
         {showCorpusEdit && (
@@ -302,6 +433,28 @@ const budgetData = Object.entries(
         )}
       </div>
 
+      <h3>Budget Status</h3>
+
+      {budgetData.length === 0 ? (
+        <p style={{ color: "#9ca3af" }}>
+          No budgets set. Go to Budget tab to enable tracking.
+        </p>
+      ) : overBudget.length > 0 ? (
+        <ul>
+          <li>{overBudget.length} categories over budget</li>
+          {overBudget.slice(0, 3).map((item) => (
+            <li key={item.category}>
+              {item.category}: Over by EUR {(item.spent - item.budget).toFixed(0)}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>All tracked categories are within budget.</p>
+      )}
+
+      {budgetData.length > 0 && (
+        <>
+          <h3>Budget vs Actual</h3>
       <h3>🎯 Budget vs Actual</h3>
 
         {budgetData.length > 0 ? (
@@ -314,6 +467,10 @@ const budgetData = Object.entries(
             <Bar dataKey="budget" fill="#22c55e" />
             <Bar dataKey="spent" fill="#ef4444" />
           </BarChart>
+        </>
+      )}
+
+      <div className="dashboard-grid" style={{ marginTop: "20px" }}>
         ) : (
           <p style={{ color: "#9ca3af" }}>
             No budgets set yet
@@ -322,7 +479,7 @@ const budgetData = Object.entries(
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px", marginTop: "20px" }}>
         <div>
-          <h4>📅 Weekly Spending</h4>
+          <h4>Weekly Paid Spending</h4>
           <BarChart width={400} height={250} data={weeklyData}>
             <CartesianGrid strokeDasharray="3 3" />
             <XAxis dataKey="week" />
@@ -333,7 +490,7 @@ const budgetData = Object.entries(
         </div>
 
         <div>
-          <h4>🔥 Category Breakdown</h4>
+          <h4>Paid Category Breakdown</h4>
           <BarChart width={400} height={250} data={categoryData}>
             <CartesianGrid strokeDasharray="3 3" />
             <XAxis dataKey="name" />
@@ -344,13 +501,19 @@ const budgetData = Object.entries(
         </div>
       </div>
 
+      <div className="dashboard-grid">
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px" }}>
         <div>
-          <h4>💰 Income vs Expenses</h4>
-          <BarChart width={400} height={250} data={[
-            { name: "Income", amount: totalIncome },
-            { name: "Expenses", amount: totalExpenses }
-          ]}>
+          <h4>Income vs Paid-Out Spend</h4>
+          <BarChart
+            width={400}
+            height={250}
+            data={[
+              { name: "Income", amount: totalIncome },
+              { name: "Paid Spend", amount: paidExpenseTotal },
+              { name: "Deferred Credit", amount: deferredCreditTotal }
+            ]}
+          >
             <CartesianGrid strokeDasharray="3 3" />
             <XAxis dataKey="name" />
             <YAxis />
@@ -360,19 +523,17 @@ const budgetData = Object.entries(
         </div>
 
         <div>
-          <h4>🔁 Recurring vs Variable</h4>
+          <h4>Recurring vs Variable</h4>
           <PieChart width={300} height={250}>
             <Pie
               data={typeData}
               dataKey="value"
               nameKey="name"
               outerRadius={80}
-              label={({ name, percent }) =>
-                `${name} ${(percent * 100).toFixed(0)}%`
-              }
+              label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
             >
-              {typeData.map((_, i) => (
-                <Cell key={i} fill={COLORS[i]} />
+              {typeData.map((_, index) => (
+                <Cell key={index} fill={COLORS[index]} />
               ))}
             </Pie>
             <Tooltip />
@@ -380,6 +541,7 @@ const budgetData = Object.entries(
         </div>
       </div>
 
+      <h3>Monthly Trend</h3>
       <h3>📈 Monthly Trend</h3>
       <LineChart width={700} height={300} data={trendData}>
         <CartesianGrid strokeDasharray="3 3" />
@@ -388,9 +550,11 @@ const budgetData = Object.entries(
         <Tooltip />
         <Legend />
         <Line dataKey="income" stroke="#22c55e" />
-        <Line dataKey="expenses" stroke="#ef4444" />
+        <Line dataKey="paidExpenses" stroke="#ef4444" />
+        <Line dataKey="deferredCredit" stroke="#f59e0b" />
       </LineChart>
 
+      <h3>Wealth Over Time</h3>
       <h3>🏦 Wealth Over Time</h3>
       <LineChart width={700} height={300} data={wealthData}>
         <CartesianGrid strokeDasharray="3 3" />
@@ -400,7 +564,6 @@ const budgetData = Object.entries(
         <Legend />
         <Line dataKey="wealth" stroke="#6366f1" strokeWidth={3} />
       </LineChart>
-
     </div>
   );
 }

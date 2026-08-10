@@ -44,8 +44,33 @@ def delete_expenses(ids: list[int]):
     )
 
 
+def delete_recurring_series(expense_id: int):
+    expense_df = get_all_expenses()
+
+    if expense_df.empty:
+        return
+
+    match = expense_df[expense_df["id"] == expense_id]
+    if match.empty:
+        return
+
+    row = match.iloc[0]
+
+    execute(
+        """
+        DELETE FROM expenses
+        WHERE expense_type = 'Recurring'
+          AND name = %s
+          AND category = %s
+          AND payment_method = %s
+        """,
+        (row["name"], row["category"], row["payment_method"])
+    )
+
+
 def auto_apply_recurring_expenses(expense_df, target_month):
-    recurring = expense_df[expense_df["expense_type"] == "Recurring"]
+    recurring = expense_df[(expense_df["expense_type"] == "Recurring") & (expense_df["Month"] <= target_month)]
+    recurring = recurring.sort_values("date").drop_duplicates(subset=["name", "category"], keep="last")
 
     if recurring.empty:
         return []

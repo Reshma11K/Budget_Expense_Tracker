@@ -43,7 +43,9 @@ def delete_income(ids: list[int]):
 
 
 def auto_apply_recurring_income(income_df, target_month):
-    recurring = income_df[income_df["income_type"] == "Recurring"]
+    recurring = income_df[(income_df["income_type"] == "Recurring") & (income_df["Month"] <= target_month)]
+    recurring = recurring.sort_values("date").drop_duplicates(subset=["source", "category"], keep="last")
+
     if recurring.empty:
         return []
 
