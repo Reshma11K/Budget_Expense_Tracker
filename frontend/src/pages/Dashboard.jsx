@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getIncome, getExpenses } from "../api/api";
+import { getIncome, getExpenses, getBudgets } from "../api/api";
 import {
   PieChart,
   Pie,
@@ -20,6 +20,7 @@ import {
   isPaidExpense,
   sumExpenses
 } from "../utils/finance";
+import { getCacheVersion } from "../utils/cache";
 
 function generateMonths() {
   const today = new Date();
@@ -46,6 +47,7 @@ const Info = ({ text }) => (
   </span>
 );
 
+
 export default function Dashboard() {
   const months = generateMonths();
   const [month, setMonth] = useState(months[months.length - 2]);
@@ -53,6 +55,8 @@ export default function Dashboard() {
   const [income, setIncome] = useState([]);
   const [expenses, setExpenses] = useState([]);
   const [trendData, setTrendData] = useState([]);
+
+  const [budgets, setBudgets] = useState({});
 
   const [corpus, setCorpus] = useState(
     Number(localStorage.getItem("corpus")) || 0
@@ -101,13 +105,93 @@ export default function Dashboard() {
           deferredCreditCharges: sumExpenses(deferredCreditCharges),
           committedSpend: sumExpenses(exp || [])
         });
+  // ==============================
+  // FETCH CURRENT MONTH (CACHED)
+  // ==============================
+ const version = getCacheVersion();
+
+ useEffect(() => {
+  const token = localStorage.getItem("token");
+  if (!token) return;
+
+  const cacheKey = `dashboard-${month}-v${version}`;
+
+  const cached = localStorage.getItem(cacheKey);
+
+  if (cached) {
+    const parsed = JSON.parse(cached);
+    setIncome(parsed.income || []);
+    setExpenses(parsed.expenses || []);
+    return;
+  }
+
+  Promise.all([getIncome(month), getExpenses(month)])
+    .then(([inc, exp]) => {
+      setIncome(inc || []);
+      setExpenses(exp || []);
+
+      localStorage.setItem(
+        cacheKey,
+        JSON.stringify({
+          income: inc || [],
+          expenses: exp || []
+        })
+      );
+    });
+}, [month, version]);
+
+  // ==============================
+  // FETCH TREND DATA (CACHED FIXED)
+  // ==============================
+        //const version = getCacheVersion();
+    useEffect(() => {
+      const token = localStorage.getItem("token");
+      if (!token) return;
+
+      const cacheKey = `trendData-v${version}`;
+      const cached = localStorage.getItem(cacheKey);
+
+      if (cached) {
+        setTrendData(JSON.parse(cached));
+        return;
       }
 
-      setTrendData(data);
-    };
+      const load = async () => {
+        let data = [];
 
-    load();
-  }, [month]);
+        for (let m of months) {
+          const inc = await getIncome(m);
+          const exp = await getExpenses(m);
+
+          data.push({
+            month: m,
+            income: (inc || []).reduce((s, i) => s + i.amount, 0),
+            expenses: (exp || []).reduce((s, e) => s + e.amount, 0)
+          });
+        }
+
+        setTrendData(data);
+        localStorage.setItem(cacheKey, JSON.stringify(data));
+      };
+
+      load();
+    }, [version]);
+
+    useEffect(() => {
+      const token = localStorage.getItem("token");
+      if (!token) return;
+
+      getBudgets(month)
+        .then((res) => {
+          const mapped = {};
+          res.forEach((b) => {
+            mapped[b.category] = b.budget;
+          });
+          setBudgets(mapped);
+        })
+        .catch(() => setBudgets({}));
+    }, [month]);
+
 
   const totalIncome = sumExpenses(income);
   const paidExpenses = expenses.filter(isPaidExpense);
@@ -173,6 +257,30 @@ export default function Dashboard() {
       const week = Math.ceil(date.getDate() / 7);
       if (base[week]) {
         base[week].amount += Number(item.amount) || 0;
+  const projectedBalance = totalIncome - projectedExpenses;
+
+  // ==============================
+  // DATA PREP (FIXED WEEKLY)
+  // ==============================
+  const weeklyData = (() => {
+    const base = {
+      1: { week: "W1", amount: 0 },
+      2: { week: "W2", amount: 0 },
+      3: { week: "W3", amount: 0 },
+      4: { week: "W4", amount: 0 },
+      5: { week: "W5", amount: 0 },
+    };
+
+    expenses.forEach((e) => {
+      if (!e.date) return;
+
+      const date = new Date(e.date);
+      if (isNaN(date)) return;
+
+      const week = Math.ceil(date.getDate() / 7);
+
+      if (base[week]) {
+        base[week].amount += Number(e.amount) || 0;
       }
     });
 
@@ -191,6 +299,28 @@ export default function Dashboard() {
     { name: "Variable", value: variableTotal }
   ];
 
+const budgetData = Object.entries(
+  expenses.reduce((acc, e) => {
+    acc[e.category] = (acc[e.category] || 0) + e.amount;
+    return acc;
+  }, {})
+)
+.map(([category, spent]) => {
+  const budget = budgets[category];
+
+  if (!budget || budget <= 0) return null;
+
+  return {
+    category,
+    spent,
+    budget
+  };
+})
+.filter(Boolean);
+
+  // ==============================
+  // 📈 WEALTH GRAPH
+  // ==============================
   let runningTotal = corpus;
   const wealthData = trendData.map((item) => {
     const monthlyBalance = item.income - item.paidExpenses;
@@ -221,6 +351,9 @@ export default function Dashboard() {
 
   const overBudget = budgetData.filter((item) => item.spent > item.budget);
 
+  // ==============================
+  // UI (UNCHANGED)
+  // ==============================
   return (
     <div className="card">
       <h2>Dashboard</h2>
@@ -277,6 +410,14 @@ export default function Dashboard() {
         </p>
       </div>
 
+      <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+        <div className="card">💰 Income €{totalIncome.toFixed(2)}</div>
+        <div className="card">🧾 Expenses €{totalExpenses.toFixed(2)}</div>
+        <div className="card">📊 Balance €{balance.toFixed(2)}</div>
+        <div className="card">🔮 Predicted €{projectedBalance.toFixed(2)}</div>
+        <div className="card">🏦 Total €{totalBalance.toFixed(2)}</div>
+      </div>
+
       <div style={{ marginTop: "10px", opacity: 0.7 }}>
         <span onClick={() => setShowCorpusEdit(!showCorpusEdit)} style={{ cursor: "pointer" }}>
           Corpus
@@ -314,6 +455,9 @@ export default function Dashboard() {
       {budgetData.length > 0 && (
         <>
           <h3>Budget vs Actual</h3>
+      <h3>🎯 Budget vs Actual</h3>
+
+        {budgetData.length > 0 ? (
           <BarChart width={700} height={300} data={budgetData}>
             <CartesianGrid strokeDasharray="3 3" />
             <XAxis dataKey="category" />
@@ -327,6 +471,13 @@ export default function Dashboard() {
       )}
 
       <div className="dashboard-grid" style={{ marginTop: "20px" }}>
+        ) : (
+          <p style={{ color: "#9ca3af" }}>
+            No budgets set yet
+          </p>
+        )}
+
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px", marginTop: "20px" }}>
         <div>
           <h4>Weekly Paid Spending</h4>
           <BarChart width={400} height={250} data={weeklyData}>
@@ -351,6 +502,7 @@ export default function Dashboard() {
       </div>
 
       <div className="dashboard-grid">
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px" }}>
         <div>
           <h4>Income vs Paid-Out Spend</h4>
           <BarChart
@@ -390,6 +542,7 @@ export default function Dashboard() {
       </div>
 
       <h3>Monthly Trend</h3>
+      <h3>📈 Monthly Trend</h3>
       <LineChart width={700} height={300} data={trendData}>
         <CartesianGrid strokeDasharray="3 3" />
         <XAxis dataKey="month" />
@@ -402,6 +555,7 @@ export default function Dashboard() {
       </LineChart>
 
       <h3>Wealth Over Time</h3>
+      <h3>🏦 Wealth Over Time</h3>
       <LineChart width={700} height={300} data={wealthData}>
         <CartesianGrid strokeDasharray="3 3" />
         <XAxis dataKey="month" />

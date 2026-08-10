@@ -13,6 +13,11 @@ import {
 } from "../utils/finance";
 
 const API_URL = "http://127.0.0.1:8000";
+import { bumpCacheVersion } from "../utils/cache";
+import Select from "react-select";
+
+const API_URL = "https://budget-expense-tracker-backend-o965.onrender.com";
+
 
 function generateMonths() {
   const today = new Date();
@@ -31,6 +36,26 @@ function generateMonths() {
   return months;
 }
 
+// ==============================
+// 📂 CONSTANTS (MATCH STREAMLIT)
+// ==============================
+const EXPENSE_CATEGORIES = [
+  "Grocery/Utilities", "Credit Cards", "India", "Transport",
+  "Foodgasm", "Wants/Need", "Entertainment", "Emergency",
+  "Invest", "Savings", "Travel", "Gifts", "Others"
+];
+
+const RECURRING_CATEGORIES = [
+  "Rent", "Transport", "Internet", "Mobile charges",
+  "Electricity", "Insurance", "Scalable Savings", "Other"
+];
+
+const PAYMENT_METHODS = [
+  "Cash", "Bank Transfer", "N26 V", "N26 R",
+  "Edenred", "Amex", "Gebührenfrei", "Trade Republic"
+];
+
+
 export default function Expenses() {
   const months = generateMonths();
 
@@ -39,9 +64,11 @@ export default function Expenses() {
   const [editedData, setEditedData] = useState([]);
   const [tab, setTab] = useState("Variable");
 
-  const [category, setCategory] = useState("");
-  const [name, setName] = useState("");
-  const [payment, setPayment] = useState("");
+  const normalize = (str) => str?.toLowerCase().trim();
+
+  const [category, setCategory] = useState([]);
+  const [name, setName] = useState([]);
+  const [payment, setPayment] = useState([]);
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [sortField, setSortField] = useState("amount");
@@ -141,6 +168,11 @@ export default function Expenses() {
         throw new Error("Failed");
       }
 
+
+      if (!res.ok) throw new Error("Failed");
+
+      bumpCacheVersion(); //
+
       const updated = await getExpenses(month);
       setData(updated);
       setEditedData(updated);
@@ -157,6 +189,55 @@ export default function Expenses() {
     }
   };
 
+  // ==============================
+  // SPLIT DATA
+  // ==============================
+  const variableData = editedData.filter(i => i.expense_type === "Variable");
+  const recurringData = editedData.filter(i => i.expense_type === "Recurring");
+
+  const baseData = tab === "Variable" ? variableData : recurringData;
+
+  // ==============================
+  // FILTER + SORT
+  // ==============================
+  const filteredData = baseData
+    .filter((item) => {
+      const itemDate = item.date?.split("T")[0];
+
+      return (
+        (category.length
+          ? category.map(normalize).includes(normalize(item.category))
+          : true) &&
+
+        (name.length
+          ? name.map(normalize).includes(normalize(item.name))
+          : true) &&
+
+        (payment.length
+          ? payment.map(normalize).includes(normalize(item.payment_method))
+          : true) &&
+
+        (startDate ? itemDate >= startDate : true) &&
+        (endDate ? itemDate <= endDate : true)
+      );
+    })
+    .sort((a, b) => {
+     if (sortField === "amount") {
+      return sortAsc ? a.amount - b.amount : b.amount - a.amount;
+    }
+
+    if (sortField === "date") {
+     return sortAsc
+      ? new Date(a.date) - new Date(b.date)
+      : new Date(b.date) - new Date(a.date);
+    }
+
+    return 0;
+    });
+
+  // ==============================
+  // SAVE
+  // ==============================
   const handleSave = async () => {
     const token = localStorage.getItem("token");
 
@@ -178,6 +259,8 @@ export default function Expenses() {
     const refreshed = await getExpenses(month);
     setData(refreshed);
     setEditedData(refreshed);
+
+    bumpCacheVersion();
   };
 
   const handleDelete = async () => {
@@ -194,13 +277,38 @@ export default function Expenses() {
           Authorization: `Bearer ${token}`
         }
       });
+
     }
+    bumpCacheVersion();
+
 
     const refreshed = await getExpenses(month);
     setData(refreshed);
     setEditedData(refreshed);
   };
 
+
+const uniqueNames = [
+  ...new Map(
+    data.map(i => [normalize(i.name), i.name])
+  ).values()
+];
+
+const uniqueCategories = [
+  ...new Map(
+    data.map(i => [normalize(i.category), i.category])
+  ).values()
+];
+
+const uniquePayments = [
+  ...new Map(
+    data.map(i => [normalize(i.payment_method), i.payment_method])
+  ).values()
+];
+
+  // ==============================
+  // UI
+  // ==============================
   return (
     <div className="card">
       <h2>Expenses</h2>
@@ -293,6 +401,66 @@ export default function Expenses() {
           <option value="">All Payments</option>
           {[...new Set(data.map((item) => item.payment_method))].map((item) => <option key={item}>{item}</option>)}
         </select>
+        <Select
+          isMulti
+          options={uniqueCategories.map(c => ({
+            value: c,
+            label: c
+          }))}
+          value={category.map(c => ({ value: c, label: c }))}
+          onChange={(selected) =>
+            setCategory(selected ? selected.map(s => s.value) : [])
+          }
+          placeholder="Filter Category..."
+          styles={{
+            control: (base) => ({
+              ...base,
+              backgroundColor: "#020617",
+              borderColor: "#334155",
+              color: "white",
+              minWidth: "200px"
+            }),
+            menu: (base) => ({
+              ...base,
+              backgroundColor: "#020617",
+              color: "white"
+            }),
+            multiValue: (base) => ({
+              ...base,
+              backgroundColor: "#334155"
+            }),
+            multiValueLabel: (base) => ({
+              ...base,
+              color: "white"
+            })
+          }}
+        />
+
+        <Select
+          isMulti
+          options={uniqueNames.map(n => ({
+            value: n,
+            label: n
+          }))}
+          value={name.map(n => ({ value: n, label: n }))}
+          onChange={(selected) =>
+            setName(selected ? selected.map(s => s.value) : [])
+          }
+          placeholder="Filter Name..."
+        />
+
+    <Select
+      isMulti
+      options={uniquePayments.map(p => ({
+        value: p,
+        label: p
+      }))}
+      value={payment.map(p => ({ value: p, label: p }))}
+      onChange={(selected) =>
+        setPayment(selected ? selected.map(s => s.value) : [])
+      }
+      placeholder="Filter Payment..."
+    />
 
         <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
         <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
@@ -314,6 +482,10 @@ export default function Expenses() {
           setEndDate("");
         }}
         >
+          setCategory([]);
+          setName([]);
+          setPayment([]); setStartDate(""); setEndDate("");
+        }}>
           Reset
         </button>
       </div>
