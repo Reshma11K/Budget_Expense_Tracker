@@ -26,16 +26,25 @@ from backend.services.expense_service import (
 from backend.services.dashboard_service import get_dashboard_summary
 
 app = FastAPI()
-from fastapi.middleware.cors import CORSMiddleware
+
+
+def get_allowed_origins():
+    configured = os.getenv("CORS_ORIGINS", "")
+    origins = [origin.strip() for origin in configured.split(",") if origin.strip()]
+
+    if origins:
+        return origins
+
+    return [
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "https://budget-expense-tracker-pi.vercel.app",
+    ]
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # temporarily
-    #allow_origins=[
-    #    "http://localhost:5173",
-    #    "http://127.0.0.1:5173",
-    #    "https://budget-expense-tracker-pi.vercel.app"
-    #],
+    allow_origins=get_allowed_origins(),
+    allow_origin_regex=r"https://budget-expense-tracker.*\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
