@@ -20,6 +20,7 @@ from backend.services.expense_service import (
     get_all_expenses,
     add_expense,
     delete_expenses,
+    delete_recurring_series,
 )
 
 from backend.services.dashboard_service import get_dashboard_summary
@@ -193,6 +194,12 @@ def update_expense_api(expense_id: int, expense: ExpenseCreate , user: str = Dep
 @app.delete("/expenses/{expense_id}")
 def remove_expense(expense_id: int, user: str = Depends(verify_token)):
     delete_expenses([expense_id])
+    return {"status": "deleted"}
+
+
+@app.delete("/expenses/{expense_id}/series")
+def remove_recurring_expense_series(expense_id: int, user: str = Depends(verify_token)):
+    delete_recurring_series(expense_id)
     return {"status": "deleted"}
 
 @app.get("/dashboard-summary")

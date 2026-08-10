@@ -1,10 +1,5 @@
 import { useEffect, useState } from "react";
 import { getExpenses } from "../api/api";
-import { bumpCacheVersion } from "../utils/cache";
-import Select from "react-select";
-
-const API_URL = "https://budget-expense-tracker-backend-o965.onrender.com";
-
 
 // ==============================
 // 📅 Month Generator
@@ -48,7 +43,6 @@ const PAYMENT_METHODS = [
   "Edenred", "Amex", "Gebührenfrei", "Trade Republic"
 ];
 
-
 export default function Expenses() {
 
   const months = generateMonths();
@@ -62,11 +56,9 @@ export default function Expenses() {
 
   const [tab, setTab] = useState("Variable");
 
-  const normalize = (str) => str?.toLowerCase().trim();
-
-  const [category, setCategory] = useState([]);
-  const [name, setName] = useState([]);
-  const [payment, setPayment] = useState([]);
+  const [category, setCategory] = useState("");
+  const [name, setName] = useState("");
+  const [payment, setPayment] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
 
@@ -111,7 +103,7 @@ export default function Expenses() {
   // ==============================
   const handleAddExpense = async () => {
     const token = localStorage.getItem("token");
-
+  const API_URL = "https://budget-expense-tracker-backend-o965.onrender.com";
     if (!newItem.date || !newItem.name || !newItem.amount) {
       alert("Fill required fields");
       return;
@@ -131,11 +123,7 @@ export default function Expenses() {
         })
       });
 
-
-
       if (!res.ok) throw new Error("Failed");
-
-      bumpCacheVersion(); //
 
       const updated = await getExpenses(month);
       setData(updated);
@@ -171,18 +159,9 @@ export default function Expenses() {
       const itemDate = item.date?.split("T")[0];
 
       return (
-        (category.length
-          ? category.map(normalize).includes(normalize(item.category))
-          : true) &&
-
-        (name.length
-          ? name.map(normalize).includes(normalize(item.name))
-          : true) &&
-
-        (payment.length
-          ? payment.map(normalize).includes(normalize(item.payment_method))
-          : true) &&
-
+        (category ? item.category === category : true) &&
+        (name ? item.name === name : true) &&
+        (payment ? item.payment_method === payment : true) &&
         (startDate ? itemDate >= startDate : true) &&
         (endDate ? itemDate <= endDate : true)
       );
@@ -225,8 +204,6 @@ export default function Expenses() {
     const refreshed = await getExpenses(month);
     setData(refreshed);
     setEditedData(refreshed);
-
-    bumpCacheVersion();
   };
 
   // ==============================
@@ -242,34 +219,12 @@ export default function Expenses() {
           Authorization: `Bearer ${token}`
         }
       });
-
     }
-    bumpCacheVersion();
-
 
     const refreshed = await getExpenses(month);
     setData(refreshed);
     setEditedData(refreshed);
   };
-
-
-const uniqueNames = [
-  ...new Map(
-    data.map(i => [normalize(i.name), i.name])
-  ).values()
-];
-
-const uniqueCategories = [
-  ...new Map(
-    data.map(i => [normalize(i.category), i.category])
-  ).values()
-];
-
-const uniquePayments = [
-  ...new Map(
-    data.map(i => [normalize(i.payment_method), i.payment_method])
-  ).values()
-];
 
   // ==============================
   // UI
@@ -329,66 +284,20 @@ const uniquePayments = [
           {months.map(m => <option key={m}>{m}</option>)}
         </select>
 
-        <Select
-          isMulti
-          options={uniqueCategories.map(c => ({
-            value: c,
-            label: c
-          }))}
-          value={category.map(c => ({ value: c, label: c }))}
-          onChange={(selected) =>
-            setCategory(selected ? selected.map(s => s.value) : [])
-          }
-          placeholder="Filter Category..."
-          styles={{
-            control: (base) => ({
-              ...base,
-              backgroundColor: "#020617",
-              borderColor: "#334155",
-              color: "white",
-              minWidth: "200px"
-            }),
-            menu: (base) => ({
-              ...base,
-              backgroundColor: "#020617",
-              color: "white"
-            }),
-            multiValue: (base) => ({
-              ...base,
-              backgroundColor: "#334155"
-            }),
-            multiValueLabel: (base) => ({
-              ...base,
-              color: "white"
-            })
-          }}
-        />
+        <select value={category} onChange={(e) => setCategory(e.target.value)}>
+          <option value="">All Categories</option>
+          {[...new Set(data.map(i => i.category))].map(c => <option key={c}>{c}</option>)}
+        </select>
 
-        <Select
-          isMulti
-          options={uniqueNames.map(n => ({
-            value: n,
-            label: n
-          }))}
-          value={name.map(n => ({ value: n, label: n }))}
-          onChange={(selected) =>
-            setName(selected ? selected.map(s => s.value) : [])
-          }
-          placeholder="Filter Name..."
-        />
+        <select value={name} onChange={(e) => setName(e.target.value)}>
+          <option value="">All Names</option>
+          {[...new Set(data.map(i => i.name))].map(n => <option key={n}>{n}</option>)}
+        </select>
 
-    <Select
-      isMulti
-      options={uniquePayments.map(p => ({
-        value: p,
-        label: p
-      }))}
-      value={payment.map(p => ({ value: p, label: p }))}
-      onChange={(selected) =>
-        setPayment(selected ? selected.map(s => s.value) : [])
-      }
-      placeholder="Filter Payment..."
-    />
+        <select value={payment} onChange={(e) => setPayment(e.target.value)}>
+          <option value="">All Payments</option>
+          {[...new Set(data.map(i => i.payment_method))].map(p => <option key={p}>{p}</option>)}
+        </select>
 
         <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
         <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
@@ -403,9 +312,7 @@ const uniquePayments = [
         </button>
 
         <button onClick={() => {
-          setCategory([]);
-          setName([]);
-          setPayment([]); setStartDate(""); setEndDate("");
+          setCategory(""); setName(""); setPayment(""); setStartDate(""); setEndDate("");
         }}>
           Reset
         </button>
