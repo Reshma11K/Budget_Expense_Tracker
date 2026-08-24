@@ -5,7 +5,7 @@ import Dashboard from "./pages/Dashboard.jsx";
 import Budget from "./pages/Budget.jsx";
 import Credit from "./pages/Credit.jsx";
 
-const API_URL = import.meta.env.VITE_API_URL;
+const API_URL = import.meta.env.VITE_API_URL?.replace(/\/$/, "");
 
 export default function App() {
   const [token, setToken] = useState(localStorage.getItem("token"));
@@ -15,6 +15,10 @@ export default function App() {
 
   const handleLogin = async () => {
     try {
+      if (!API_URL) {
+        throw new Error("VITE_API_URL is not configured for this deployment.");
+      }
+
       const res = await fetch(`${API_URL}/login`, {
         method: "POST",
         headers: {
@@ -23,17 +27,21 @@ export default function App() {
         body: JSON.stringify({ username, password })
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => null);
+
+      if (!res.ok) {
+        throw new Error(data?.detail || data?.error || "Login failed");
+      }
 
       if (data.access_token) {
         localStorage.setItem("token", data.access_token);
         setToken(data.access_token);
       } else {
-        alert("Login failed");
+        alert(data?.error || "Login failed");
       }
     } catch (err) {
       console.error(err);
-      alert("Login error");
+      alert(err.message || "Login error");
     }
   };
 

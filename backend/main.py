@@ -1,12 +1,10 @@
-from fastapi import FastAPI, Query, Depends
+from fastapi import FastAPI, Query, Depends, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 
 from dotenv import load_dotenv
 import os
 
 load_dotenv()
-
-print("LOADED DB HOST:", os.getenv("DB_HOST"))
 
 from backend.services.income_service import (
     get_all_income,
@@ -83,20 +81,23 @@ class LoginRequest(BaseModel):
 @app.post("/login")
 def login(data: LoginRequest):
     try:
-        print("LOGIN ATTEMPT:", data.username)
-
         user = authenticate_user(data.username, data.password)
-
-        print("USER RESULT:", user)
 
         if user:
             return {"access_token": create_token(user["username"])}
 
-        return {"error": "Invalid credentials"}
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid credentials",
+        )
 
     except Exception as e:
-        print("🔥 LOGIN CRASH:", e)
-        return {"error": str(e)}
+        if isinstance(e, HTTPException):
+            raise e
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Unable to complete login",
+        ) from e
 
 from backend.services.auth_service import create_user
 
@@ -112,7 +113,10 @@ def register(data: RegisterRequest):
         create_user(data.username, data.password)
         return {"status": "user created"}
     except Exception as e:
-        return {"error": str(e)}  # show real error
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Unable to create user. The username may already exist.",
+        ) from e
 
 from backend.services.income_service import auto_apply_recurring_income
 

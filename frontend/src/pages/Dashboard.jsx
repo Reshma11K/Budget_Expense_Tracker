@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { getIncome, getExpenses } from "../api/api";
+import { useEffect, useMemo, useState } from "react";
+import { getBudgets, getIncome, getExpenses } from "../api/api";
 import {
   PieChart,
   Pie,
@@ -47,7 +47,7 @@ const Info = ({ text }) => (
 );
 
 export default function Dashboard() {
-  const months = generateMonths();
+  const months = useMemo(() => generateMonths(), []);
   const [month, setMonth] = useState(months[months.length - 2]);
   const [income, setIncome] = useState([]);
   const [expenses, setExpenses] = useState([]);
@@ -56,9 +56,7 @@ export default function Dashboard() {
     Number(localStorage.getItem("corpus")) || 0
   );
   const [showCorpusEdit, setShowCorpusEdit] = useState(false);
-  const [budgets] = useState(
-    JSON.parse(localStorage.getItem("budgets")) || {}
-  );
+  const [budgets, setBudgets] = useState({});
 
   useEffect(() => {
     localStorage.setItem("corpus", corpus);
@@ -74,6 +72,21 @@ export default function Dashboard() {
       setIncome(inc || []);
       setExpenses(exp || []);
     });
+  }, [month]);
+
+  useEffect(() => {
+    getBudgets(month)
+      .then((items) => {
+        const mapped = (Array.isArray(items) ? items : []).reduce((result, item) => {
+          result[item.category] = Number(item.budget) || 0;
+          return result;
+        }, {});
+        setBudgets(mapped);
+      })
+      .catch((err) => {
+        console.error("Budget fetch failed:", err);
+        setBudgets({});
+      });
   }, [month]);
 
   useEffect(() => {
@@ -105,7 +118,7 @@ export default function Dashboard() {
     };
 
     load();
-  }, [month]);
+  }, [months]);
 
   const totalIncome = sumExpenses(income);
   const paidExpenses = expenses.filter(isPaidExpense);
@@ -188,16 +201,12 @@ export default function Dashboard() {
     { name: "Variable", value: variableTotal }
   ];
 
-  let runningTotal = corpus;
-  const wealthData = trendData.map((item) => {
-    const monthlyBalance = item.income - item.paidExpenses;
-    runningTotal += monthlyBalance;
-
-    return {
-      month: item.month,
-      wealth: runningTotal
-    };
-  });
+  const wealthData = trendData.map((item, index) => ({
+    month: item.month,
+    wealth: corpus + trendData
+      .slice(0, index + 1)
+      .reduce((total, entry) => total + entry.income - entry.paidExpenses, 0)
+  }));
 
   const budgetData = Object.entries(
     paidExpenses.reduce((acc, item) => {

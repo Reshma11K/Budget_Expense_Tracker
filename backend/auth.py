@@ -2,9 +2,13 @@ from jose import jwt, JWTError
 from datetime import datetime, timedelta
 from fastapi import HTTPException, Depends
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+import os
 
-SECRET_KEY = "supersecretkey"
+SECRET_KEY = os.getenv("JWT_SECRET")
 ALGORITHM = "HS256"
+
+if not SECRET_KEY:
+    raise RuntimeError("JWT_SECRET must be configured before starting the API")
 
 security = HTTPBearer()
 

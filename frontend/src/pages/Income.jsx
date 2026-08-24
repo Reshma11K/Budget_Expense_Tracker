@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { getIncome } from "../api/api";
 
-const API_URL = import.meta.env.VITE_API_URL;
+const API_URL = import.meta.env.VITE_API_URL?.replace(/\/$/, "");
 
 function generateMonths() {
   const today = new Date();
@@ -158,18 +158,27 @@ export default function Income() {
   const handleDelete = async () => {
     const token = localStorage.getItem("token");
 
-    for (const item of editedData.filter((entry) => entry.Delete)) {
-      await fetch(`${API_URL}/income/${item.id}`, {
-        method: "DELETE",
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
-      });
-    }
+    try {
+      for (const item of editedData.filter((entry) => entry.Delete)) {
+        const response = await fetch(`${API_URL}/income/${item.id}`, {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        });
 
-    const refreshed = await getIncome(month);
-    setData(refreshed);
-    setEditedData(refreshed);
+        if (!response.ok) {
+          throw new Error("Unable to delete income");
+        }
+      }
+
+      const refreshed = await getIncome(month);
+      setData(refreshed);
+      setEditedData(refreshed);
+    } catch (err) {
+      console.error("Income deletion failed:", err);
+      alert("Unable to delete the selected income entries.");
+    }
   };
 
   return (
