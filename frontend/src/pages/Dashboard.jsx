@@ -20,6 +20,7 @@ import {
   isPaidExpense,
   sumExpenses
 } from "../utils/finance";
+import { downloadDashboardPdf } from "../utils/pdfReport";
 
 function generateMonths() {
   const today = new Date();
@@ -227,6 +228,32 @@ export default function Dashboard() {
 
   const overBudget = budgetData.filter((item) => item.spent > item.budget);
 
+  // 2026-08-26 - Download PDF feature: sends the current Dashboard graph data plus Income and Expenses to the browser report generator.
+  const handleDownloadPdf = () => {
+    downloadDashboardPdf({
+      month,
+      summary: {
+        totalIncome,
+        paidExpenseTotal,
+        deferredCreditTotal,
+        availableBalance,
+        totalCommittedSpend,
+        projectedBalance,
+        totalBalance
+      },
+      budgets,
+      paidExpenses,
+      budgetData,
+      weeklyData,
+      categoryData,
+      typeData,
+      trendData,
+      wealthData,
+      income,
+      expenses
+    });
+  };
+
   return (
     <div className="card">
       <h2>Dashboard</h2>
@@ -234,6 +261,11 @@ export default function Dashboard() {
       <select value={month} onChange={(e) => setMonth(e.target.value)}>
         {months.map((item) => <option key={item}>{item}</option>)}
       </select>
+
+      {/* 2026-08-26 - Download PDF feature: downloads the selected month's complete report, including Dashboard graphs. */}
+      <button type="button" onClick={handleDownloadPdf} style={{ marginLeft: "10px" }}>
+        Download PDF Report
+      </button>
 
       <h3>This Month</h3>
 
