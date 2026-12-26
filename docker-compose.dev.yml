@@ -1,0 +1,42 @@
+services:
+  budget-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: budget_dev
+      POSTGRES_USER: budget_dev
+      POSTGRES_PASSWORD: devpassword
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U budget_dev -d budget_dev"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  budget-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    environment:
+      DB_HOST: budget-db
+      DB_PORT: "5432"
+      DB_NAME: budget_dev
+      DB_USER: budget_dev
+      DB_PASSWORD: devpassword
+      DB_SSLMODE: disable
+      JWT_SECRET: local-dev-secret-change-me
+      CORS_ORIGINS: http://localhost:8081
+    depends_on:
+      budget-db:
+        condition: service_healthy
+
+  budget-frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+      args:
+        VITE_API_URL: /api
+    ports:
+      - "8081:80"
+    depends_on:
+      - budget-backend

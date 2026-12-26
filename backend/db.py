@@ -11,7 +11,7 @@ def get_conn():
         user=os.getenv("DB_USER"),
         password=os.getenv("DB_PASSWORD"),
         port=int(os.getenv("DB_PORT", 6543)),
-        sslmode="require"
+        sslmode=os.getenv("DB_SSLMODE", "require")
     )
 
 def load_df(query, params=None):
