@@ -1,0 +1,158 @@
+name: CI/CD Pipeline
+
+on:
+  pull_request:
+    branches: [master, main]
+  push:
+    branches: [master, main]
+
+jobs:
+  test-backend:
+    name: Backend Tests (pytest)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: budget_test
+          POSTGRES_USER: budget_test
+          POSTGRES_PASSWORD: testpassword
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U budget_test -d budget_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      DB_HOST: localhost
+      DB_PORT: "5432"
+      DB_NAME: budget_test
+      DB_USER: budget_test
+      DB_PASSWORD: testpassword
+      DB_SSLMODE: disable
+      JWT_SECRET: ci-test-jwt-secret-key
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install -r requirements-dev.txt
+
+      - name: Initialize test database schema
+        run: |
+          python -c "
+          from pathlib import Path
+          from backend.db import get_conn
+          sql = Path('db/init.sql').read_text()
+          with get_conn() as conn:
+              with conn.cursor() as cur:
+                  cur.execute(sql)
+              conn.commit()
+          "
+
+      - name: Run pytest
+        run: pytest -v
+
+  build-frontend:
+    name: Frontend Build (Vite)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install & Build
+        env:
+          VITE_API_URL: /api
+        run: |
+          npm ci
+          npm run build
+
+  build-and-push:
+    name: Build & Push ARM64 Images
+    needs: [test-backend, build-frontend]
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set lowercase image prefix
+        id: meta
+        run: echo "owner=$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
+
+      - name: Build & Push Backend Image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.backend
+          push: true
+          tags: |
+            ghcr.io/${{ steps.meta.outputs.owner }}/budget-backend:latest
+            ghcr.io/${{ steps.meta.outputs.owner }}/budget-backend:${{ github.sha }}
+
+      - name: Build & Push Frontend Image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.frontend
+          push: true
+          build-args: |
+            VITE_API_URL=/api
+          tags: |
+            ghcr.io/${{ steps.meta.outputs.owner }}/budget-frontend:latest
+            ghcr.io/${{ steps.meta.outputs.owner }}/budget-frontend:${{ github.sha }}
+
+  deploy:
+    name: Deploy to Rock 5C
+    needs: [build-and-push]
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main')
+    runs-on: self-hosted
+    environment: production
+
+    steps:
+      - name: Pull & Restart Services
+        run: |
+          cd /mnt/emmc/deploy/budget
+          docker compose pull budget-backend budget-frontend
+          docker compose up -d --no-deps budget-backend budget-frontend
+
+      - name: Healthcheck
+        run: |
+          for i in $(seq 1 15); do
+            if curl -fsS http://127.0.0.1:8081/api/ | grep -q "Budget API is alive"; then
+              echo "Backend healthy!"
+              curl -fsSI http://127.0.0.1:8081/ | head -n 1
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Healthcheck failed!"
+          exit 1
